@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>OCR WebApp</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="container">
+    <h2>📄 OCR Text Extractor</h2>
+    <form id="uploadForm" enctype="multipart/form-data">
+      <input type="file" name="files" id="files" multiple accept="image/*" />
+      <button type="submit">Extract Text</button>
+    </form>
+
+    <div id="result-container">
+      <h3>Extracted Text</h3>
+      <pre id="result"></pre>
+      <a id="downloadLink" style="display:none;" href="#">⬇ Download Extracted Text</a>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById("uploadForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const formData = new FormData();
+      const files = document.getElementById("files").files;
+
+      for (let i = 0; i < files.length; i++) {
+        formData.append("files", files[i]);
+      }
+
+      const res = await fetch("/upload", {
+        method: "POST",
+        body: formData
+      });
+
+      const data = await res.json();
+      document.getElementById("result").textContent = data.extracted_text;
+
+      if (data.download_url) {
+        const link = document.getElementById("downloadLink");
+        link.href = data.download_url;
+        link.style.display = "inline-block";
+      }
+    });
+  </script>
+</body>
+</html>
